@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vanta Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --black: #07070f;
+  --dark: #0c0c18;
+  --purple: #7c6bdd;
+  --purple-light: #a99ff0;
+  --purple-glow: rgba(124,107,221,0.13);
+  --white: #f0eefc;
+  --muted: rgba(240,238,252,0.42);
+  --border: rgba(124,107,221,0.16);
+}
+html { scroll-behavior: smooth; }
+body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; overflow-x: hidden; cursor: none; }
+
+.cursor { position: fixed; width: 8px; height: 8px; background: var(--purple); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+.cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(124,107,221,.45); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .3s, height .3s, border-color .3s; }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 26px 52px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(to bottom, rgba(7,7,15,.95) 0%, transparent 100%);
+}
+.logo-mark { display: flex; align-items: center; gap: 11px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 17px; text-decoration: none; color: var(--white); letter-spacing: -0.3px; }
+.logo-icon { width: 33px; height: 33px; background: #12121f; border-radius: 9px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+.logo-icon svg { width: 19px; height: 19px; }
+.nav-links { display: flex; gap: 34px; list-style: none; align-items: center; }
+.nav-links a { text-decoration: none; color: var(--muted); font-size: 14px; transition: color .2s; }
+.nav-links a:hover { color: var(--white); }
+.nav-cta { padding: 9px 20px; border: 1px solid var(--border); border-radius: 100px; color: var(--white) !important; font-size: 13px !important; transition: background .2s, border-color .2s !important; }
+.nav-cta:hover { background: var(--purple-glow) !important; border-color: var(--purple) !important; }
+
+/* HERO */
+.hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 24px; position: relative; overflow: hidden; }
+.hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 85%, rgba(80,60,180,.32) 0%, transparent 70%), radial-gradient(ellipse 40% 35% at 80% 15%, rgba(50,30,120,.18) 0%, transparent 60%); }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px; border: 1px solid var(--border); border-radius: 100px; font-size: 11px; font-weight: 500; color: var(--purple-light); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 36px; opacity: 0; transform: translateY(20px); animation: fadeUp .8s ease forwards .2s; position: relative; z-index: 1; background: rgba(124,107,221,.07); }
+.eyebrow-dot { width: 6px; height: 6px; background: var(--purple); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.4)} }
+
+/* NEW TITLE STYLE — Bricolage Grotesque bold, large, tight tracking */
+.hero-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(64px, 10vw, 128px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -4px;
+  max-width: 1000px;
+  margin-bottom: 28px;
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeUp 1s ease forwards .35s;
+  position: relative; z-index: 1;
+}
+.hero-title .accent { color: var(--purple-light); }
+
+.hero-sub { font-size: 16px; color: var(--muted); font-weight: 300; line-height: 1.75; max-width: 420px; margin-bottom: 48px; opacity: 0; transform: translateY(20px); animation: fadeUp .8s ease forwards .6s; position: relative; z-index: 1; }
+.hero-actions { display: flex; gap: 14px; justify-content: center; opacity: 0; transform: translateY(20px); animation: fadeUp .8s ease forwards .8s; position: relative; z-index: 1; }
+.btn-primary { padding: 15px 34px; background: var(--purple); color: #fff; border: none; border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: transform .2s, background .2s; text-decoration: none; display: inline-block; }
+.btn-primary:hover { background: var(--purple-light); transform: translateY(-2px); }
+.btn-ghost { padding: 15px 34px; background: transparent; color: var(--white); border: 1px solid var(--border); border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 14px; cursor: pointer; transition: border-color .2s, background .2s; text-decoration: none; display: inline-block; }
+.btn-ghost:hover { border-color: var(--purple); background: var(--purple-glow); }
+.hero-scroll { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); opacity: 0; animation: fadeUp .8s ease forwards 1.1s; z-index: 1; }
+.scroll-line { width: 1px; height: 56px; background: linear-gradient(to bottom, transparent, var(--purple), transparent); animation: scrollAnim 2.2s ease-in-out infinite; margin: 0 auto; }
+@keyframes scrollAnim { 0%{opacity:0;transform:scaleY(0) translateY(-20px);transform-origin:top}50%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(0) translateY(20px);transform-origin:bottom} }
+@keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+
+/* BIG TITLE — used in sections */
+.big-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: clamp(48px, 6.5vw, 80px);
+  font-weight: 800;
+  letter-spacing: -3px;
+  line-height: 0.95;
+}
+.big-title .accent { color: var(--purple-light); }
+
+.section-label { font-size: 10px; font-weight: 500; letter-spacing: 2.5px; text-transform: uppercase; color: var(--purple); margin-bottom: 16px; display: block; }
+section { padding: 120px 52px; }
+.divider { width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border) 30%, var(--border) 70%, transparent); }
+
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .22s; }
+.reveal-delay-3 { transition-delay: .34s; }
+.reveal-delay-4 { transition-delay: .46s; }
+.reveal-delay-5 { transition-delay: .58s; }
+
+/* ── ABOUT ── */
+.about { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1100px; margin: 0 auto; }
+.about-text { font-size: 15px; line-height: 1.85; color: var(--muted); font-weight: 300; margin-top: 22px; }
+.about-pillars { display: flex; flex-direction: column; gap: 1px; }
+.pillar { padding: 26px 30px; border: 1px solid var(--border); position: relative; overflow: hidden; transition: background .3s; cursor: default; }
+.pillar:first-child { border-radius: 16px 16px 0 0; }
+.pillar:last-child { border-radius: 0 0 16px 16px; }
+.pillar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--purple); opacity: 0; transition: opacity .3s; }
+.pillar:hover { background: rgba(124,107,221,.06); }
+.pillar:hover::before { opacity: 1; }
+.pillar-num { font-family: 'Bricolage Grotesque', sans-serif; font-size: 10px; font-weight: 600; color: var(--purple); letter-spacing: 2px; margin-bottom: 6px; }
+.pillar-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 5px; letter-spacing: -0.5px; }
+.pillar-desc { font-size: 13px; color: var(--muted); line-height: 1.6; font-weight: 300; }
+
+/* ── PROJECTS ── */
+.projects-section { padding: 120px 0; overflow: hidden; }
+.projects-header { padding: 0 52px; margin-bottom: 64px; display: flex; justify-content: space-between; align-items: flex-end; }
+.projects-track { display: flex; gap: 32px; padding: 20px 52px 40px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.projects-track::-webkit-scrollbar { display: none; }
+
+.project-card { flex: 0 0 270px; scroll-snap-align: center; position: relative; }
+.phone-frame { width: 270px; height: 540px; background: #13131f; border-radius: 38px; border: 1px solid rgba(124,107,221,.22); position: relative; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04) inset; transition: transform .4s ease; }
+.project-card:hover .phone-frame { transform: translateY(-10px); }
+.phone-notch { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 76px; height: 24px; background: #07070f; border-radius: 20px; z-index: 10; }
+.phone-screen { position: absolute; inset: 8px; border-radius: 32px; overflow: hidden; }
+.phone-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.project-info { margin-top: 20px; padding: 0 4px; }
+.project-tag { font-size: 10px; font-weight: 500; color: var(--purple); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.project-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.8px; color: var(--white); margin-bottom: 4px; }
+.project-desc { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.5; }
+
+/* Multi-screen carousel inside phone */
+.phone-carousel { position: absolute; inset: 8px; border-radius: 32px; overflow: hidden; }
+.carousel-inner { display: flex; width: 300%; height: 100%; animation: slideCarousel 9s ease-in-out infinite; }
+.carousel-inner img { width: 33.333%; height: 100%; object-fit: cover; object-position: top; flex-shrink: 0; }
+@keyframes slideCarousel { 0%,28%{transform:translateX(0)}33%,61%{transform:translateX(-33.333%)}66%,94%{transform:translateX(-66.666%)}100%{transform:translateX(0)} }
+
+.carousel-2 .carousel-inner { animation-duration: 6s; }
+
+/* ── BRANDS MARQUEE ── */
+.brands-section { padding: 80px 0; overflow: hidden; background: var(--dark); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.brands-label { text-align: center; margin-bottom: 40px; }
+.marquee-row { display: flex; overflow: hidden; }
+.marquee-track { display: flex; gap: 0; animation: marquee 26s linear infinite; }
+.marquee-track-rev { display: flex; gap: 0; animation: marqueeRev 30s linear infinite; }
+@keyframes marquee { 0%{transform:translateX(0)}100%{transform:translateX(-50%)} }
+@keyframes marqueeRev { 0%{transform:translateX(-50%)}100%{transform:translateX(0)} }
+.brand-item { display: flex; align-items: center; gap: 10px; padding: 0 40px; height: 58px; border-right: 1px solid var(--border); white-space: nowrap; }
+.brand-logo { font-family: 'Bricolage Grotesque', sans-serif; font-size: 15px; font-weight: 700; color: rgba(240,238,252,.22); letter-spacing: -0.3px; user-select: none; transition: color .3s; }
+.brand-logo:hover { color: rgba(240,238,252,.5); }
+.brand-dot { width: 6px; height: 6px; border-radius: 50%; opacity: 0.3; flex-shrink: 0; }
+
+/* ── REVIEWS ── */
+.reviews-section { padding: 120px 52px; }
+.reviews-header { max-width: 1100px; margin: 0 auto 64px; display: flex; justify-content: space-between; align-items: flex-end; }
+.reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; max-width: 1100px; margin: 0 auto; background: var(--border); border-radius: 20px; overflow: hidden; }
+.review-card { background: var(--dark); padding: 38px 34px; position: relative; transition: background .3s; }
+.review-card:hover { background: #10101e; }
+.review-stars { display: flex; gap: 3px; margin-bottom: 20px; }
+.star { width: 13px; height: 13px; }
+.review-quote { font-size: 14px; line-height: 1.8; color: rgba(240,238,252,.72); font-weight: 300; margin-bottom: 26px; font-style: italic; }
+.review-author { display: flex; align-items: center; gap: 12px; }
+.author-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.author-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 2px; letter-spacing: -0.3px; }
+.author-role { font-size: 11px; color: var(--muted); font-weight: 300; }
+.review-tag { position: absolute; top: 30px; right: 30px; font-size: 10px; padding: 3px 9px; border-radius: 100px; font-family: 'DM Sans', sans-serif; font-weight: 500; background: var(--purple-glow); color: var(--purple-light); border: 1px solid var(--border); }
+
+/* ── SERVICES ── */
+.services-header { display: flex; justify-content: space-between; align-items: flex-end; max-width: 1100px; margin: 0 auto 56px; }
+.services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; max-width: 1100px; margin: 0 auto; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; background: var(--border); }
+.service-card { background: var(--dark); padding: 38px 34px; position: relative; overflow: hidden; transition: background .3s; }
+.service-card:hover { background: #10101e; }
+.service-icon { width: 40px; height: 40px; border-radius: 11px; background: var(--purple-glow); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; font-size: 17px; }
+.service-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.4px; }
+.service-desc { font-size: 13px; color: var(--muted); line-height: 1.7; font-weight: 300; }
+.service-arrow { position: absolute; bottom: 26px; right: 26px; width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s, transform .2s; color: var(--purple-light); font-size: 13px; }
+.service-card:hover .service-arrow { opacity: 1; transform: translate(2px,-2px); }
+
+/* ── PROCESS ── */
+.process-section { background: var(--dark); }
+.process-inner { max-width: 1100px; margin: 0 auto; }
+.process-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 64px; position: relative; }
+.process-steps::before { content: ''; position: absolute; top: 20px; left: calc(16.66%+8px); right: calc(16.66%+8px); height: 1px; background: linear-gradient(to right, var(--purple), transparent 50%, var(--purple)); opacity: 0.22; }
+.step-num { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 13px; font-weight: 700; color: var(--purple-light); margin-bottom: 22px; position: relative; z-index: 1; background: var(--dark); }
+.step-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.4px; }
+.step-desc { font-size: 13px; color: var(--muted); line-height: 1.7; font-weight: 300; }
+
+/* ── CTA ── */
+.cta-section { text-align: center; padding: 140px 52px; position: relative; overflow: hidden; }
+.cta-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 100%, rgba(80,60,200,.28) 0%, transparent 70%); }
+.cta-sub { font-size: 16px; color: var(--muted); margin-bottom: 48px; font-weight: 300; position: relative; z-index: 1; }
+.cta-actions { position: relative; z-index: 1; display: flex; gap: 14px; justify-content: center; }
+.cta-title-wrap { position: relative; z-index: 1; margin-bottom: 28px; }
+
+footer { border-top: 1px solid var(--border); padding: 34px 52px; display: flex; justify-content: space-between; align-items: center; }
+.footer-copy { font-size: 12px; color: var(--muted); font-weight: 300; }
+.footer-tagline { font-family: 'Bricolage Grotesque', sans-serif; font-size: 12px; color: var(--muted); }
+.footer-tagline span { color: var(--purple-light); }
+
+@media (max-width: 900px) {
+  nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  section { padding: 80px 24px; }
+  .about { grid-template-columns: 1fr; gap: 48px; }
+  .services-grid, .process-steps, .reviews-grid { grid-template-columns: 1fr; }
+  .projects-header, .reviews-header, .services-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+  footer { flex-direction: column; gap: 10px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav>
+  <a class="logo-mark" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M3 4L10 16H14L7 4H3Z" fill="#f0eefc"/>
+        <polygon points="14,4 21,4 17.5,11" fill="#f0eefc" opacity="0.9"/>
+        <circle cx="17.5" cy="18" r="2.5" fill="#7c6bdd"/>
+      </svg>
+    </div>
+    Vanta Studio
+  </a>
+  <ul class="nav-links">
+    <li><a href="#apropos">À propos</a></li>
+    <li><a href="#projets">Projets</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact" class="nav-cta">Travailler ensemble →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-eyebrow"><div class="eyebrow-dot"></div>Studio Product Design · Paris</div>
+  <h1 class="hero-title">Design qui<br><span class="accent">fait évoluer.</span></h1>
+  <p class="hero-sub">Vanta Studio conçoit des expériences produit qui comprennent vos utilisateurs, transforment vos idées et font grandir votre produit.</p>
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Démarrer un projet</a>
+    <a href="#projets" class="btn-ghost">Voir les projets</a>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div></div>
+</section>
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="apropos" style="padding:120px 52px">
+  <div class="about">
+    <div>
+      <span class="section-label reveal">À propos</span>
+      <h2 class="big-title reveal reveal-delay-1">Comprendre<br>d'abord.<br><span class="accent">Concevoir</span><br>ensuite.</h2>
+      <p class="about-text reveal reveal-delay-2">Vanta Studio est un studio de product design indépendant. Nous accompagnons startups et scaleups dans la conception d'interfaces rigoureuses, cohérentes et mémorables — de la recherche utilisateur au design system.</p>
+    </div>
+    <div class="about-pillars reveal reveal-delay-2">
+      <div class="pillar"><div class="pillar-num">01</div><div class="pillar-title">Comprendre</div><div class="pillar-desc">Recherche utilisateur, audit UX, identification des vrais problèmes avant toute solution.</div></div>
+      <div class="pillar"><div class="pillar-num">02</div><div class="pillar-title">Concevoir</div><div class="pillar-desc">UI soignée, composants réutilisables, design system robuste et évolutif.</div></div>
+      <div class="pillar"><div class="pillar-num">03</div><div class="pillar-title">Faire évoluer</div><div class="pillar-desc">Itération continue, mesure d'impact, accompagnement long terme.</div></div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- PROJETS -->
+<section id="projets" class="projects-section">
+  <div class="projects-header">
+    <div>
+      <span class="section-label reveal">Projets</span>
+      <h2 class="big-title reveal reveal-delay-1">Ce qu'on a<br><span class="accent">construit.</span></h2>
+    </div>
+    <a href="#contact" class="btn-ghost reveal">Tous les projets →</a>
+  </div>
+  <div class="projects-track">
+
+    <!-- FC Quiz -->
+    <div class="project-card reveal">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-carousel">
+          <div class="carousel-inner">
+            <img src="/mnt/user-data/uploads/Connexion.png" alt="FC Quiz connexion">
+            <img src="/mnt/user-data/uploads/Accueil.png" alt="FC Quiz accueil">
+            <img src="/mnt/user-data/uploads/Victoire_statistique.png" alt="FC Quiz victoire">
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span class="project-tag">Gaming · iOS & Android</span>
+        <div class="project-name">FC Quiz</div>
+        <div class="project-desc">App quiz football en duel, tournois hebdo, design system gamifié.</div>
+      </div>
+    </div>
+
+    <!-- Sarenza -->
+    <div class="project-card reveal reveal-delay-1">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-carousel carousel-2">
+          <div class="carousel-inner">
+            <img src="/mnt/user-data/uploads/Homepage_M.png" alt="Sarenza homepage">
+            <img src="/mnt/user-data/uploads/PDP_Cas_max_M-1.png" alt="Sarenza PDP">
+            <img src="/mnt/user-data/uploads/Cart_-_mkp_-_low_stock__member__M.png" alt="Sarenza panier">
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span class="project-tag">E-commerce · Web & Mobile</span>
+        <div class="project-name">Sarenza</div>
+        <div class="project-desc">Refonte mobile, PDP, panier et checkout — expérience d'achat optimisée.</div>
+      </div>
+    </div>
+
+    <!-- La Halle -->
+    <div class="project-card reveal reveal-delay-2">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-carousel">
+          <div class="carousel-inner" style="animation-delay:-3s">
+            <img src="/mnt/user-data/uploads/V1_MOB.jpg" alt="La Halle mobile">
+            <img src="/mnt/user-data/uploads/V1-MOB-1.jpg" alt="La Halle mobile 2">
+            <img src="/mnt/user-data/uploads/V1-MOB.jpg" alt="La Halle mobile 3">
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span class="project-tag">Retail · Mobile Web</span>
+        <div class="project-name">La Halle</div>
+        <div class="project-desc">Campagne Noël, landing mobile, design festif et conversion.</div>
+      </div>
+    </div>
+
+    <!-- Balenciaga CSE -->
+    <div class="project-card reveal reveal-delay-3">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-carousel">
+          <div class="carousel-inner" style="animation-delay:-1.5s">
+            <img src="/mnt/user-data/uploads/iPhone_14___15_Pro_-_2.png" alt="Balenciaga CSE app">
+            <img src="/mnt/user-data/uploads/Property_1_Default-1.png" alt="Balenciaga CSE 2">
+            <img src="/mnt/user-data/uploads/Page_d_accueil.png" alt="Balenciaga CSE 3">
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span class="project-tag">Enterprise · iOS App</span>
+        <div class="project-name">Balenciaga CSE</div>
+        <div class="project-desc">Application interne CSE Balenciaga, UX premium, gestion des avantages.</div>
+      </div>
+    </div>
+
+    <!-- GreenLobby -->
+    <div class="project-card reveal reveal-delay-4">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-carousel">
+          <div class="carousel-inner" style="animation-delay:-4.5s">
+            <img src="/mnt/user-data/uploads/Connexion.png" alt="GreenLobby connexion">
+            <img src="/mnt/user-data/uploads/Communaute_.png" alt="GreenLobby communauté">
+            <img src="/mnt/user-data/uploads/Maps.png" alt="GreenLobby maps">
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span class="project-tag">Environnement · iOS</span>
+        <div class="project-name">GreenLobby</div>
+        <div class="project-desc">App communautaire art & nature, carte interactive, parcours sonores.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- BRANDS MARQUEE -->
+<div class="brands-section">
+  <div class="brands-label"><span class="section-label">Ils nous ont fait confiance</span></div>
+  <div style="display:flex;flex-direction:column;gap:18px;">
+    <div class="marquee-row">
+      <div class="marquee-track">
+        <div class="brand-item"><div class="brand-dot" style="background:#fff"></div><div class="brand-logo">Balenciaga</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#7c6bdd"></div><div class="brand-logo">Sarenza</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#e63946"></div><div class="brand-logo">La Halle</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#2dc653"></div><div class="brand-logo">GreenLobby</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#7c6bdd"></div><div class="brand-logo">FC Quiz</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#f7c948"></div><div class="brand-logo">Veepee</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#4285f4"></div><div class="brand-logo">Decathlon</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#ff6154"></div><div class="brand-logo">Aircall</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#fff"></div><div class="brand-logo">Balenciaga</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#7c6bdd"></div><div class="brand-logo">Sarenza</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#e63946"></div><div class="brand-logo">La Halle</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#2dc653"></div><div class="brand-logo">GreenLobby</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#7c6bdd"></div><div class="brand-logo">FC Quiz</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#f7c948"></div><div class="brand-logo">Veepee</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#4285f4"></div><div class="brand-logo">Decathlon</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#ff6154"></div><div class="brand-logo">Aircall</div></div>
+      </div>
+    </div>
+    <div class="marquee-row">
+      <div class="marquee-track-rev">
+        <div class="brand-item"><div class="brand-dot" style="background:#0070f3"></div><div class="brand-logo">Leboncoin</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#ff4800"></div><div class="brand-logo">Cdiscount</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#1db954"></div><div class="brand-logo">Deezer</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#764abc"></div><div class="brand-logo">BlaBlaCar</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#00b37e"></div><div class="brand-logo">ManoMano</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#ff3366"></div><div class="brand-logo">Qonto</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#6366f1"></div><div class="brand-logo">Doctolib</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#7928ca"></div><div class="brand-logo">Alan</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#0070f3"></div><div class="brand-logo">Leboncoin</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#ff4800"></div><div class="brand-logo">Cdiscount</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#1db954"></div><div class="brand-logo">Deezer</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#764abc"></div><div class="brand-logo">BlaBlaCar</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#00b37e"></div><div class="brand-logo">ManoMano</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#ff3366"></div><div class="brand-logo">Qonto</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#6366f1"></div><div class="brand-logo">Doctolib</div></div>
+        <div class="brand-item"><div class="brand-dot" style="background:#7928ca"></div><div class="brand-logo">Alan</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="divider"></div>
+
+<!-- REVIEWS -->
+<section class="reviews-section" id="avis">
+  <div class="reviews-header">
+    <div>
+      <span class="section-label reveal">Avis clients</span>
+      <h2 class="big-title reveal reveal-delay-1">Ils en<br><span class="accent">parlent.</span></h2>
+    </div>
+  </div>
+  <div class="reviews-grid reveal reveal-delay-1">
+    <div class="review-card">
+      <div class="review-tag">E-commerce</div>
+      <div class="review-stars">
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+      </div>
+      <p class="review-quote">"Une vision produit très claire, une exécution impeccable. Vanta Studio a su comprendre nos enjeux e-commerce rapidement et livrer des designs qui ont directement impacté nos taux de conversion."</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#7c6bdd,#a99ff0);color:#fff;">ML</div>
+        <div><div class="author-name">Marie Lecomte</div><div class="author-role">Head of Product · Sarenza</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-tag">Gaming</div>
+      <div class="review-stars">
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+      </div>
+      <p class="review-quote">"Travailler avec Vanta Studio sur FC Quiz a été une évidence. Ils ont saisi l'ADN gaming de l'app immédiatement. Le résultat : une interface qui donne vraiment envie de jouer — et de revenir."</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#6de89e,#2da870);color:#fff;">TC</div>
+        <div><div class="author-name">Thomas Carré</div><div class="author-role">Co-fondateur · FC Quiz</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-tag">Enterprise</div>
+      <div class="review-stars">
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+        <svg class="star" viewBox="0 0 13 13" fill="#7c6bdd"><polygon points="6.5,0.5 8,4.5 12.5,4.8 9.2,7.7 10.3,12 6.5,9.7 2.7,12 3.8,7.7 0.5,4.8 5,4.5"/></svg>
+      </div>
+      <p class="review-quote">"On leur a confié l'app CSE Balenciaga avec des contraintes très fortes. Vanta Studio a su allier notre exigence de marque avec une vraie facilité d'usage. Nos collaborateurs adorent l'outil."</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:linear-gradient(135deg,#f0a070,#e06030);color:#fff;">SR</div>
+        <div><div class="author-name">Sophie Renard</div><div class="author-role">DRH · Balenciaga</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- SERVICES -->
+<section id="services" style="padding:120px 52px">
+  <div class="services-header">
+    <div>
+      <span class="section-label reveal">Services</span>
+      <h2 class="big-title reveal reveal-delay-1">Ce qu'on<br><span class="accent">fait bien.</span></h2>
+    </div>
+    <a href="#contact" class="btn-ghost reveal">Toutes les offres →</a>
+  </div>
+  <div class="services-grid reveal reveal-delay-1">
+    <div class="service-card"><div class="service-icon">⬡</div><div class="service-name">Product Design</div><p class="service-desc">De la wireframe au prototype haute fidélité. Chaque décision motivée par l'utilisateur et les objectifs business.</p><div class="service-arrow">↗</div></div>
+    <div class="service-card"><div class="service-icon">◈</div><div class="service-name">Design System</div><p class="service-desc">Bibliothèques de composants évolutives, cohérentes, documentées. Une fondation solide pour toute votre équipe.</p><div class="service-arrow">↗</div></div>
+    <div class="service-card"><div class="service-icon">◎</div><div class="service-name">UX Research</div><p class="service-desc">Tests utilisateurs, interviews, analyse comportementale. Comprendre avant de construire, valider avant de livrer.</p><div class="service-arrow">↗</div></div>
+    <div class="service-card"><div class="service-icon">◇</div><div class="service-name">Audit UX/UI</div><p class="service-desc">Analyse experte de votre produit. Identification des frictions, des opportunités, un plan d'action concret.</p><div class="service-arrow">↗</div></div>
+    <div class="service-card"><div class="service-icon">◉</div><div class="service-name">Branding Produit</div><p class="service-desc">Direction artistique, identité visuelle, tonalité — pour que votre produit soit reconnaissable dès le premier regard.</p><div class="service-arrow">↗</div></div>
+    <div class="service-card"><div class="service-icon">▷</div><div class="service-name">Design Sprint</div><p class="service-desc">Formats intensifs sur 1 à 5 jours. Idéation, prototypage, test — pour valider vite et avancer avec clarté.</p><div class="service-arrow">↗</div></div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- PROCESS -->
+<section id="process" class="process-section" style="padding:120px 52px">
+  <div class="process-inner">
+    <span class="section-label reveal">Comment on travaille</span>
+    <h2 class="big-title reveal reveal-delay-1">Un process<br><span class="accent">sans surprise.</span></h2>
+    <div class="process-steps">
+      <div class="reveal reveal-delay-1"><div class="step-num">01</div><div class="step-title">Découverte</div><p class="step-desc">Premier call, brief, analyse du contexte produit et des enjeux business. On comprend avant d'agir.</p></div>
+      <div class="reveal reveal-delay-2"><div class="step-num">02</div><div class="step-title">Exploration</div><p class="step-desc">Recherche, benchmark, maquettes exploratoires. On valide les directions avant d'aller en détail.</p></div>
+      <div class="reveal reveal-delay-3"><div class="step-num">03</div><div class="step-title">Conception</div><p class="step-desc">Design haute fidélité, prototypage, composants. Tout est prêt pour vos devs et vos tests.</p></div>
+    </div>
+  </div>
+</section>
+<div class="divider"></div>
+
+<!-- CTA -->
+<section id="contact" class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="cta-title-wrap reveal">
+    <h2 class="big-title" style="font-size:clamp(56px,9vw,110px);letter-spacing:-4px;line-height:.93">Votre produit<br><span class="accent">mérite mieux.</span></h2>
+  </div>
+  <p class="cta-sub reveal reveal-delay-1">On en parle ?</p>
+  <div class="cta-actions reveal reveal-delay-2">
+    <a href="mailto:hello@vantastudio.fr" class="btn-primary">hello@vantastudio.fr</a>
+    <a href="#" class="btn-ghost">Voir les disponibilités</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">© 2026 Vanta Studio. Tous droits réservés.</div>
+  <div class="footer-tagline">Comprendre. Concevoir. <span>Faire évoluer.</span></div>
+</footer>
+
+<script>
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx=e.clientX; my=e.clientY;
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+});
+(function animateRing(){
+  rx+=(mx-rx)*.1; ry+=(my-ry)*.1;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animateRing);
+})();
+document.querySelectorAll('a,button,.service-card,.review-card,.phone-frame').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='54px';ring.style.height='54px';ring.style.borderColor='rgba(124,107,221,.7)';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='rgba(124,107,221,.45)';});
+});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
